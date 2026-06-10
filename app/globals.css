@@ -1,0 +1,366 @@
+@import "tailwindcss";
+
+:root {
+  --void: #030508;
+  --phosphor: #00ff9d;
+  --phosphor-dim: #00cc7a;
+  --phosphor-glow: rgba(0, 255, 157, 0.15);
+  --magenta: #ff0055;
+  --magenta-glow: rgba(255, 0, 85, 0.2);
+  --amber: #ffaa00;
+  --amber-glow: rgba(255, 170, 0, 0.15);
+  --cyan: #00ccff;
+  --panel-bg: rgba(3, 8, 20, 0.85);
+  --panel-border: rgba(0, 255, 157, 0.2);
+  --lockdown-bg: rgba(20, 0, 5, 0.95);
+  --lockdown-border: rgba(255, 0, 85, 0.4);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--void);
+  color: var(--phosphor);
+  font-family: 'Courier New', 'Courier', monospace;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.85; }
+  94% { opacity: 1; }
+  96% { opacity: 0.9; }
+  97% { opacity: 1; }
+}
+
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 20px rgba(255,0,85,0.3), inset 0 0 20px rgba(255,0,85,0.05); }
+  50% { box-shadow: 0 0 60px rgba(255,0,85,0.7), inset 0 0 40px rgba(255,0,85,0.15); }
+}
+
+@keyframes pulse-green {
+  0%, 100% { text-shadow: 0 0 8px var(--phosphor); }
+  50% { text-shadow: 0 0 20px var(--phosphor), 0 0 40px var(--phosphor); }
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, 1px); }
+  80% { transform: translate(1px, -2px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes float-box {
+  0%, 100% { transform: translateY(0px) rotateX(15deg) rotateY(-10deg); }
+  50% { transform: translateY(-8px) rotateX(15deg) rotateY(-10deg); }
+}
+
+@keyframes breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.01); }
+}
+
+@keyframes slide-in-bottom {
+  from { transform: translateY(100px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-0.5deg); }
+  75% { transform: translateX(6px) rotate(0.5deg); }
+}
+
+@keyframes lockdown-pulse {
+  0%, 100% { background-color: rgba(15, 0, 5, 1); }
+  50% { background-color: rgba(30, 0, 8, 1); }
+}
+
+@keyframes weapon-spin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+@keyframes countdown-tick {
+  0% { transform: scale(1.1); color: #ff0055; }
+  100% { transform: scale(1); color: var(--phosphor); }
+}
+
+@keyframes mini-game-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0% 0 0); }
+}
+
+.scanline-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+}
+
+.scanline-sweep {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 120px;
+  pointer-events: none;
+  z-index: 9997;
+  background: linear-gradient(180deg, transparent, rgba(0,255,157,0.03), transparent);
+  animation: scanline 6s linear infinite;
+}
+
+.crt-vignette {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 9996;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%);
+}
+
+.flicker { animation: flicker 8s infinite; }
+.pulse-green { animation: pulse-green 2s ease-in-out infinite; }
+.glitch { animation: glitch 0.3s ease; }
+
+.glow-green {
+  text-shadow: 0 0 8px var(--phosphor), 0 0 20px var(--phosphor);
+}
+
+.glow-red {
+  text-shadow: 0 0 8px var(--magenta), 0 0 20px var(--magenta);
+}
+
+.glow-amber {
+  text-shadow: 0 0 8px var(--amber), 0 0 20px var(--amber);
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.panel-lockdown {
+  background: var(--lockdown-bg);
+  border: 1px solid var(--lockdown-border);
+  backdrop-filter: blur(12px);
+}
+
+.btn-primary {
+  background: transparent;
+  border: 1px solid var(--phosphor);
+  color: var(--phosphor);
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--phosphor-glow);
+  box-shadow: 0 0 20px var(--phosphor), inset 0 0 20px rgba(0,255,157,0.05);
+  text-shadow: 0 0 10px var(--phosphor);
+}
+
+.btn-danger {
+  border-color: var(--magenta);
+  color: var(--magenta);
+}
+
+.btn-danger:hover {
+  background: var(--magenta-glow);
+  box-shadow: 0 0 20px var(--magenta);
+  text-shadow: 0 0 10px var(--magenta);
+}
+
+.btn-amber {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.btn-amber:hover {
+  background: var(--amber-glow);
+  box-shadow: 0 0 20px var(--amber);
+}
+
+/* 3D CSS Perspective Room */
+.perspective-scene {
+  perspective: 900px;
+  perspective-origin: 50% 42%;
+}
+
+.room-walls {
+  transform-style: preserve-3d;
+}
+
+.wall-floor {
+  transform: rotateX(90deg) translateZ(-120px);
+  transform-origin: bottom;
+}
+
+.wall-ceiling {
+  transform: rotateX(-90deg) translateZ(-80px);
+  transform-origin: top;
+}
+
+.wall-left {
+  transform: rotateY(90deg) translateZ(-50vw);
+  transform-origin: left;
+}
+
+.wall-right {
+  transform: rotateY(-90deg) translateZ(-50vw);
+  transform-origin: right;
+}
+
+/* Box 3D CSS */
+.box-3d {
+  transform-style: preserve-3d;
+  animation: float-box 3s ease-in-out infinite;
+}
+
+.box-face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+/* Weapon glow effects */
+.weapon-laser {
+  filter: drop-shadow(0 0 8px #00ccff) drop-shadow(0 0 20px #0088ff);
+}
+
+.weapon-stun {
+  filter: drop-shadow(0 0 8px #ffaa00) drop-shadow(0 0 20px #ff6600);
+}
+
+/* Health bar */
+.health-bar-fill {
+  transition: width 0.5s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.health-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: health-shimmer 2s linear infinite;
+}
+
+@keyframes health-shimmer {
+  from { left: -100%; }
+  to { left: 100%; }
+}
+
+/* Oxygen/Air drain animation */
+.oxygen-drain {
+  animation: breath 2s ease-in-out infinite;
+}
+
+/* Mini-game terminal */
+.terminal-cursor::after {
+  content: '_';
+  animation: flicker 1s step-end infinite;
+}
+
+.terminal-reveal {
+  animation: mini-game-reveal 0.5s ease forwards;
+}
+
+/* Lockdown mode */
+.lockdown-mode {
+  animation: lockdown-pulse 1.5s ease-in-out infinite;
+}
+
+.lockdown-border-pulse {
+  animation: pulse-red 1.5s ease-in-out infinite;
+}
+
+/* Player avatar colors */
+.avatar-0 { color: #00ff9d; border-color: #00ff9d; text-shadow: 0 0 8px #00ff9d; }
+.avatar-1 { color: #00ccff; border-color: #00ccff; text-shadow: 0 0 8px #00ccff; }
+.avatar-2 { color: #ffaa00; border-color: #ffaa00; text-shadow: 0 0 8px #ffaa00; }
+.avatar-3 { color: #ff44aa; border-color: #ff44aa; text-shadow: 0 0 8px #ff44aa; }
+.avatar-4 { color: #bb44ff; border-color: #bb44ff; text-shadow: 0 0 8px #bb44ff; }
+.avatar-5 { color: #ff6600; border-color: #ff6600; text-shadow: 0 0 8px #ff6600; }
+
+/* Room map dots */
+.map-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* Slide animations */
+.slide-in-bottom { animation: slide-in-bottom 0.4s ease forwards; }
+.slide-in-right { animation: slide-in-right 0.4s ease forwards; }
+.fade-in { animation: fade-in 0.3s ease forwards; }
+
+/* Number counter glow */
+.stat-value {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--phosphor-dim); border-radius: 2px; }
+
+/* Input styling */
+input.terminal-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--phosphor);
+  color: var(--phosphor);
+  font-family: 'Courier New', monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  outline: none;
+  width: 100%;
+  text-transform: uppercase;
+}
+
+input.terminal-input::placeholder { color: rgba(0,255,157,0.3); }
+
+/* Holographic effect */
+.holo {
+  background: linear-gradient(135deg, 
+    rgba(0,255,157,0.1) 0%, 
+    rgba(0,204,255,0.05) 25%, 
+    rgba(0,255,157,0.08) 50%,
+    rgba(0,204,255,0.05) 75%,
+    rgba(0,255,157,0.1) 100%
+  );
+}
